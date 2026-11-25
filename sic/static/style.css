@@ -61,16 +61,6 @@ hr {
   overflow: visible; /* 2 */
 }
 
-/**
- * 1. Correct the inheritance and scaling of font size in all browsers.
- * 2. Correct the odd `em` font sizing in all browsers.
- */
-
-pre {
-  font-family: var(--monospace-system-stack);
-  font-size: 1em; /* 2 */
-}
-
 /* Text-level semantics
    ========================================================================== */
 
@@ -657,7 +647,7 @@ a.title:visited {
   color: var(--visited-link-color);
 }
 
-div.content-warning:before{
+div.content-warning::before{
   content: "content warning";
   position: absolute;
   font-size: 80%;
@@ -729,7 +719,7 @@ header .logo a:hover::before {
   background: var(--bg-color);
 }
 
-form.submit-story-form,form.submit-story-form fieldset,form.submit-story-form {
+form.submit-story-form,form.submit-story-form fieldset {
   display: flex;
   flex-direction: column;
   row-gap: 4px;
@@ -777,8 +767,7 @@ form.submit-comment-form {
 div.profile {
   display: flex;
   flex-flow: wrap;
-  row-gap: 0rem;
-  column-gap: 0rem;
+  gap: 0;
   max-height: max-content;
   max-width: max-content;
   justify-content: center;
@@ -847,9 +836,9 @@ figure#avatar-thumbnail figcaption {
   border-bottom-width: var(--upvote-arrow-height);
   border-top-width: 0;
   text-decoration: none;
-  width: 0px;
+  width: 0;
   height: 0;
-  margin-bottom: 0px;
+  margin-bottom: 0;
   padding: 0;
   display: inline-block;
   vertical-align: unset;
@@ -934,7 +923,7 @@ li.profile a {
 
 a.feed, a.feed:visited {
   color: var(--feed-color);
-  padding: 0px 2px;
+  padding: 0 2px;
   vertical-align: sub;
   border: none;
 }
@@ -1098,13 +1087,13 @@ label.comment {
 input[type="checkbox"].comment {
   display: none;
 }
-input[type="checkbox"].comment:checked~label.comment:before{
+input[type="checkbox"].comment:checked~label.comment::before{
   content: '[+]';
   padding: 2px; /* increase hit area*/
   font-family: var(--monospace-system-stack);
 }
 
-input[type="checkbox"].comment:not(:checked)~label.comment:before{
+input[type="checkbox"].comment:not(:checked)~label.comment::before{
   content: '[-]';
   padding: 2px; /* increase hit area*/
   font-family: var(--monospace-system-stack);
@@ -1260,7 +1249,7 @@ kbd {
 }
 
 kbd[title="Command"] {
-  padding: .1rem 0px;
+  padding: .1rem 0;
   vertical-align: baseline;
   width: 1.4rem;
   height: 1.4rem;
@@ -1403,7 +1392,7 @@ span.netloc a:visited {
   text-decoration: none;
 }
 
-span.netloc:before {
+span.netloc::before {
   content:"(";
   font-style: normal;
 }
@@ -1466,8 +1455,7 @@ div.checkbox-flex-box {
   display: flex;
   flex-flow: wrap;
   flex-direction: row;
-  column-gap: .5rem;
-  row-gap: .5rem;
+  gap: .5rem;
   align-items: end;
   align-self: start;
 }
@@ -1501,7 +1489,7 @@ ul.tree li:last-child {
     border-left: none;
 }
 
-ul.tree li:before {
+ul.tree li::before {
     position: relative;
     top: -0.3em;
     height: 1em;
@@ -1513,7 +1501,7 @@ ul.tree li:before {
     left: -7px;
 }
 
-ul.tree li:last-child:before {
+ul.tree li:last-child::before {
     border-left: 1px solid rgb(100, 100, 100);
 }
 
@@ -1648,7 +1636,7 @@ body>header>div.logo {
   nav.menu>ul>li>a.avatar-small{
     border: none;
     background: none;
-    border-radius: none;
+    border-radius: unset;
     padding: unset;
     display: inline-block;
   }
@@ -1670,8 +1658,7 @@ body>header>div.logo {
     width: 38vw;
   }
   nav.user.menu>ul {
-    column-gap:4px;
-    row-gap: 4px;
+    gap:4px;
   }
 
   form.reply-form {
@@ -1729,7 +1716,7 @@ span.color-box {
   height: 1rem;
   display: inline-block;
   outline: 1px solid black;
-  margin: 0px 10px;
+  margin: 0 10px;
   vertical-align: middle;
 }
 
@@ -1741,6 +1728,8 @@ pre {
   padding: 2px 7px;
   max-width: clamp(10vw, 66ch, var(--main-width));
   min-width: clamp(10vw, 66ch, var(--main-width));
+  font-family: var(--monospace-system-stack);
+  font-size: 1em;
 }
 
 blockquote {
