@@ -22,11 +22,9 @@ fn get_gemini(url: &str) -> Result<String, Box<dyn std::error::Error>> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let url = env::args()
-        .nth(1)
-        .ok_or_else(|| "a single argument is required")?;
+    let url = env::args().nth(1).ok_or("a single argument is required")?;
 
-    let archive_text = match url.split_once("://").ok_or_else(|| "scheme not provided")? {
+    let archive_text = match url.split_once("://").ok_or("scheme not provided")? {
         ("https" | "http", _) => get_http(&url)?,
         ("gemini", _) => get_gemini(&url)?,
         _ => return Err("unsuported protocol".into()),
