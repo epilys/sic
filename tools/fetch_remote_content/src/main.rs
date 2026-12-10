@@ -2,7 +2,7 @@ use std::{
     env, str,
     sync::{Arc, Mutex},
 };
-extern crate readability;
+
 use poptea::{GeminiClient, NoTrustStore};
 use readability::extractor;
 
