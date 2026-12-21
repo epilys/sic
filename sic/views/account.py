@@ -547,7 +547,6 @@ def signup(request, invite_pk=None):
                 messages.INFO,
                 "You must validate your email address before being able to do anything on the website.",
             )
-            user.send_validation_email(request)
             return redirect(reverse("welcome"))
     else:
         return redirect(reverse("index"))
@@ -564,8 +563,18 @@ def accept_invite(request, invite_pk):
 @transaction.atomic
 @require_http_methods(["POST"])
 def send_validation_email(request):
-    request.user.send_validation_email(request)
-    return redirect("account")
+    user = request.user
+    if user.email_validated:
+        messages.add_message(
+            request, messages.WARNING, "Your email address has already been validated!"
+        )
+        return redirect("index")
+    messages.add_message(
+        request,
+        messages.INFO,
+        f'Send an email to {config.DEFAULT_FROM_EMAIL} from {user.email} with the subject "subject" (without quotes) to request a validation email.',
+    )
+    return redirect(reverse("welcome"))
 
 
 @login_required

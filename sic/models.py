@@ -1134,30 +1134,21 @@ class User(PermissionsMixin, AbstractBaseUser):
                 pass
         raise User.DoesNotExist
 
-    def send_validation_email(self, request):
+    def send_validation_email(self):
         from sic.auth import EmailValidationToken
 
         token = EmailValidationToken().make_token(self)
         url = reverse("validate_email", args=[token])
         root_url = f"{config.WEB_PROTOCOL}://{config.get_domain()}"
         body = f"{root_url}{url}"
-        try:
-            EmailMessage(
-                f"[{config.verbose_name}] Email validation link",
-                body,
-                config.DEFAULT_FROM_EMAIL,
-                [self.email],
-                headers={"Message-ID": config.make_msgid()},
-            ).send(fail_silently=False)
-            messages.add_message(
-                request,
-                messages.SUCCESS,
-                f"An email validation link has been sent to {self.email}.",
-            )
-        except Exception as error:
-            messages.add_message(
-                request, messages.ERROR, f"Could not send email: {error}"
-            )
+        EmailMessage(
+            f"[{config.verbose_name}] Email validation link",
+            body,
+            config.DEFAULT_FROM_EMAIL,
+            [self.email],
+            headers={"Message-ID": config.make_msgid()},
+        ).send(fail_silently=False)
+        return f"An email validation link has been sent to {self} {self.email}."
 
     @cached_property
     def karma(self):

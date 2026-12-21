@@ -212,7 +212,21 @@ def post_receive(data: typing.Union[str, bytes], user=None) -> str:
     else:
         msg = email.message_from_bytes(data, policy=email_policy)
     if not msg["message-id"]:
-        raise Exception("Post has no Message-ID")
+        raise Exception("Message has no Message-ID")
+
+    is_from_mailing_list: bool = user is None
+    if not user:
+        if not msg["from"]:
+            raise Exception("Post has no From")
+        from_ = msg["from"].addresses[0].addr_spec
+        user = User.objects.get(email=from_)
+    if msg["subject"].strip().lower() == "validate":
+        if user.email_validated:
+            return f"{user} requested validation email but is already validated"
+        return user.send_validation_email()
+
+    if not user.can_participate:
+        raise Exception(f"User {user} cannot participate")
 
     # Check for duplicate posts
     if (
@@ -230,14 +244,6 @@ def post_receive(data: typing.Union[str, bytes], user=None) -> str:
         if exists:
             raise Exception("Post with this Message-ID already exists.")
 
-    is_from_mailing_list: bool = user is None
-    if not user:
-        if not msg["from"]:
-            raise Exception("Post has no From")
-        from_ = msg["from"].addresses[0].addr_spec
-        user = User.objects.get(email=from_)
-    if not user.can_participate:
-        raise Exception(f"User {user} cannot participate")
     body = msg.get_body(preferencelist=("markdown", "plain", "html"))  # type: ignore
     if body["content-type"] and body["content-type"].maintype != "text":
         raise Exception("Not text.")
