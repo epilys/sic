@@ -57,14 +57,14 @@ def render_comments(
     else:
         q = collections.deque((level, c) for c in comments)
     while len(q) != 0:
-        (level, root) = q.pop()
+        level, root = q.pop()
         order_q.append((level, root))
         if len(comments[root].children) > 0:
             for c in comments[root].children:
                 q.append((level + 1, c))
 
     while len(order_q) != 0:
-        (lvl, leaf) = order_q.pop()
+        lvl, leaf = order_q.pop()
         children = comments[leaf].children
         replies = [rendered[c] for c in children]
         rendered[leaf] = render_to_string(

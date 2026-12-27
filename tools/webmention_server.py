@@ -41,6 +41,7 @@ optional arguments:
 subcommands:
   {run_discovery_tests}
 """
+
 import sys
 import re
 import argparse
@@ -133,7 +134,7 @@ def webmention_discovery(url):
     if len(links) == 0:
         print("performing GET request...")
         req = urllib.request.Request(url, method="GET")
-        (get_links, response) = check_link_header(req)
+        get_links, response = check_link_header(req)
         links |= get_links
         if len(links) == 0:
             links |= LinkFinder.extract(response)["webmention_links"]

@@ -73,8 +73,7 @@ def make_posts_svg(data):
 
 def daily_posts_svg_job(job):
     with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT
+        cursor.execute("""SELECT
     COUNT(id) AS count,
     strftime ("%Y-%m-%d", created) AS label
 FROM
@@ -82,8 +81,7 @@ FROM
 GROUP BY
     label
     ORDER BY
-        label;"""
-        )
+        label;""")
         posts = cursor.fetchall()
     data = {
         "count": [x[0] for x in posts],
@@ -298,13 +296,11 @@ def make_total_graph_svg(edges):
 
 def total_graph_svg_job(job):
     with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT
+        cursor.execute("""SELECT
     from_tag_id,
     to_tag_id
 FROM
-    sic_tag_parents;"""
-        )
+    sic_tag_parents;""")
         edges = cursor.fetchall()
     if not edges:
         svg = UNAVAILABLE_SVG
@@ -374,8 +370,7 @@ def make_upvote_ratio_svg(ratios):
 
 def upvote_ratio_svg_job(job):
     with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT
+        cursor.execute("""SELECT
     COUNT(id) AS count,
     strftime ("%Y-%m-%d", created) AS day
 FROM
@@ -383,11 +378,9 @@ FROM
 GROUP BY
     day
     ORDER BY
-        day;"""
-        )
+        day;""")
         votes = list(cursor.fetchall())
-        cursor.execute(
-            """SELECT
+        cursor.execute("""SELECT
     COUNT(id) AS count,
     strftime ("%Y-%m-%d", created) AS day
 FROM
@@ -395,8 +388,7 @@ FROM
 GROUP BY
     day
     ORDER BY
-        day;"""
-        )
+        day;""")
         comments = list(cursor.fetchall())
     ratios = {}
     for v in votes:
@@ -429,13 +421,11 @@ GROUP BY
 
 def user_graph_svg_job(job):
     with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT
+        cursor.execute("""SELECT
     inviter_id,
     receiver_id
 FROM
-    sic_invitation WHERE receiver_id IS NOT NULL;"""
-        )
+    sic_invitation WHERE receiver_id IS NOT NULL;""")
         edges = cursor.fetchall()
     if not edges:
         svg = UNAVAILABLE_SVG

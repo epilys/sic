@@ -329,11 +329,9 @@ class JobAdmin(ModelAdmin):
             headers += f"{h}: {str(msg[h])}\n"
         body = msg.get_body(preferencelist=("markdown", "plain", "html"))  # type: ignore
         text = body.get_content().strip()
-        return mark_safe(
-            f"""<pre>{headers}
+        return mark_safe(f"""<pre>{headers}
 
-{text}</pre>"""
-        )
+{text}</pre>""")
 
     success.boolean = True
     ordering = ["-created", "-last_run"]

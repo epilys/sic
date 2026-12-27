@@ -163,7 +163,7 @@ def webmention_discovery(url):
     links |= check_link_header(req)[0]
     if len(links) == 0:
         req = urllib.request.Request(url, method="GET")
-        (get_links, response) = check_link_header(req)
+        get_links, response = check_link_header(req)
         links |= get_links
         if len(links) == 0:
             links |= LinkFinder.extract(response)["webmention_links"]

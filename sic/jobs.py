@@ -34,7 +34,8 @@ def fetch_remote_content(url):
     try:
         with subprocess.Popen(
             [
-                BASE_DIR / "tools/fetch_remote_content/target/debug/fetch_remote_content",
+                BASE_DIR
+                / "tools/fetch_remote_content/target/debug/fetch_remote_content",
                 url,
             ],
             stdout=subprocess.PIPE,
@@ -42,7 +43,9 @@ def fetch_remote_content(url):
             content = proc.stdout.read().decode("utf-8")
         return content
     except Exception as exc:
-        raise BaseException(f"""could not execute {[BASE_DIR / "tools/fetch_remote_content/target/debug/fetch_remote_content", url]}""") from exc
+        raise BaseException(
+            f"""could not execute {[BASE_DIR / "tools/fetch_remote_content/target/debug/fetch_remote_content", url]}"""
+        ) from exc
 
 
 def fetch_url(job):
@@ -76,7 +79,9 @@ def fetch_url(job):
                     from pdfminer.high_level import extract_pages
                     from pdfminer.layout import LTTextContainer
                 except ImportError as exc:
-                    raise BaseException(f"""Content-Type is {response.getheader("Content-Type")} and could not import pdfminer.six""") from exc
+                    raise BaseException(
+                        f"""Content-Type is {response.getheader("Content-Type")} and could not import pdfminer.six"""
+                    ) from exc
                 from io import BytesIO, StringIO
 
                 input_bytes = BytesIO(response.read())
@@ -98,7 +103,9 @@ def fetch_url(job):
                 index_story(Story.objects.get(pk=pk))
                 return True
             elif not "html" in response.getheader("Content-Type"):
-                raise BaseException(f"""Unknown Content-Type: {response.getheader("Content-Type")}""")
+                raise BaseException(
+                    f"""Unknown Content-Type: {response.getheader("Content-Type")}"""
+                )
             content = fetch_remote_content(url)
             w3m_output = None
             try:
@@ -107,7 +114,9 @@ def fetch_url(job):
                     shell=True,
                 ).decode("utf-8")
             except (subprocess.SubprocessError, UnicodeDecodeError) as exc:
-                raise BaseException(f"Could not exec \"curl -s {shlex.quote(url)} | w3m -T text/html -dump\"") from exc
+                raise BaseException(
+                    f'Could not exec "curl -s {shlex.quote(url)} | w3m -T text/html -dump"'
+                ) from exc
             StoryRemoteContent(
                 story_id=pk,
                 url=url,

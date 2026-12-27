@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
 
 def f(qin, qout):
     try:
-        (pk, url) = qin.get(timeout=5)
+        pk, url = qin.get(timeout=5)
         if url is None or len(url) == 0:
             return f(qin, qout)
         with urllib.request.urlopen(

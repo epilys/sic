@@ -690,12 +690,10 @@ class EditSessionSettings(forms.Form):
             ("135", "135%"),
         ],
         initial=100,
-        help_text=mark_safe(
-            """<span style="font-size: 1rem;">100%</span>
+        help_text=mark_safe("""<span style="font-size: 1rem;">100%</span>
         <span style="font-size: 1.15rem;">115%</span>
         <span style="font-size: 1.25rem;">125%</span>
-        <span style="font-size: 1.35rem;">135%</span>"""
-        ),
+        <span style="font-size: 1.35rem;">135%</span>"""),
     )
 
 
