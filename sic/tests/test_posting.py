@@ -53,6 +53,20 @@ class PostingTests(TestCase):
         self.assertEqual(
             perm_exc.exception.args, ("You don't have permission to post stories.",)
         )
+        with self.assertRaises(ValidationError) as val_exc:
+            Story.objects.create(
+                title="",
+                url="",
+                publish_date=None,
+                description=None,
+                user=self.user,
+                user_is_author=False,
+                requires_javascript=False,
+                content_warning=None,
+            )
+        self.assertEqual(
+            val_exc.exception.args, ("A story post needs a title.", None, None)
+        )
         story_obj = Story.objects.create(
             title="foo",
             url="",

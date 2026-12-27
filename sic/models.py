@@ -215,6 +215,8 @@ class Story(models.Model):
     def save(self, *args, **kwargs):
         if self._state.adding and not self.user.has_perm("sic.add_story", self):
             raise PermissionDenied("You don't have permission to post stories.")
+        if not self.title:
+            raise ValidationError("A story post needs a title.")
         if self.url:
             netloc = urlparse(self.url).netloc
             if netloc.startswith("www."):
