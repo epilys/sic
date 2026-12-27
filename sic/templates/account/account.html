@@ -149,7 +149,7 @@
     <h2>Invitations</h2>
     <div class="invites">
         <div class="invite_tree">
-            <h3>invite tree</h3>
+            <h3><a href="{% url 'invitation_tree' %}#{{ user.username }}">invite tree</a></h3>
             <ul class="tree">
                 {% include "invitation_tree.html" with user=user depth=0 max_depth=3 %}
             </ul>
