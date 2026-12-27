@@ -339,6 +339,7 @@ class ParentsSelect(forms.SelectMultiple):
         option = super().create_option(
             name, value, label, selected, index, subindex, attrs
         )
+        option["attrs"]["data-option-name"] = str(label)
         try:
             disabled = value.instance._disabled
             if disabled:
@@ -425,9 +426,7 @@ class EditTagForm(NewTagForm):
         for t in Tag.objects.all().order_by(Lower("name")).prefetch_related("children"):
             if edited_tag in t.children.all():
                 parents.append((into(t), t.name))
-            else:
-                if t.pk == edited_tag.pk:
-                    t._disabled = True
+            elif not t.pk == edited_tag.pk:
                 others.append((into(t), t.name))
         self.fields["parents"].choices = (("current", parents), ("others", others))
 
