@@ -572,7 +572,7 @@ def send_validation_email(request):
     messages.add_message(
         request,
         messages.INFO,
-        f'Send an email to {config.DEFAULT_FROM_EMAIL} from {user.email} with the subject "subject" (without quotes) to request a validation email.',
+        f'Send an email to {config.DEFAULT_FROM_EMAIL} from {user.email} with the subject "validate" (without quotes) to request a validation email.',
     )
     return redirect(reverse("welcome"))
 
