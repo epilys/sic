@@ -194,11 +194,15 @@ class Story(models.Model):
 
     @cached_property
     def description_to_html(self):
-        return comment_to_html(self.description)
+        return comment_to_html(self.description) if self.description else None
 
     @cached_property
     def description_to_plain_text(self):
-        return Textractor.extract(self.description_to_html).strip()
+        return (
+            Textractor.extract(self.description_to_html).strip()
+            if self.description
+            else None
+        )
 
     @cached_property
     def active_comments(self):
@@ -412,7 +416,7 @@ class Comment(models.Model):
 
     @cached_property
     def text_to_html(self):
-        return comment_to_html(self.text)
+        return comment_to_html(self.text) if self.text else None
 
     @cached_property
     def text_to_plain_text(self):
