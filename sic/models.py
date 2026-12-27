@@ -608,13 +608,17 @@ class Taggregation(models.Model):
 
     def get_stories(self):
         # TODO: This generates a SELECT .. IN (SELECT DISTINCT ...) which definitely can be improved
-        return Story.objects.filter(
-            id__in=RawSQL(
-                "SELECT id FROM taggregation_stories WHERE taggregation_id = %s",
-                [self.pk],
-            ),
-            active=True,
-        ).prefetch_related("tags", "kind", "user", "comments")
+        return (
+            Story.objects.filter(
+                id__in=RawSQL(
+                    "SELECT id FROM taggregation_stories WHERE taggregation_id = %s",
+                    [self.pk],
+                ),
+                active=True,
+            )
+            .prefetch_related("tags", "kind", "user", "comments")
+            .order_by("-created")
+        )
 
     @cached_property
     def vertices(self):
