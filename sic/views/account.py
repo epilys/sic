@@ -626,14 +626,15 @@ def bookmark_story(request):
 
 
 @login_required
+@require_http_methods(["GET"])
 def bookmarks_json(request):
     user = request.user
     ret = []
     domain = Site.objects.get_current().domain
     tls = "" if settings.DEBUG else "s"
-    for b in user.saved_stories.through.objects.filter(story__active=True).order_by(
-        "-created", "story__title"
-    ):
+    for b in user.saved_stories.through.objects.filter(
+        story__active=True, user=user
+    ).order_by("-created", "story__title"):
         story = {
             "id": b.story.pk,
             "user": str(b.story.user),
@@ -655,7 +656,7 @@ def bookmarks_json(request):
             }
         )
     for b in user.saved_comments.through.objects.filter(
-        comment__deleted=False
+        comment__deleted=False, user=user
     ).order_by("-created"):
         comment = {
             "id": b.comment.pk,
@@ -688,12 +689,12 @@ def bookmarks(request, page_num=1):
         return redirect(reverse("bookmarks"))
     user = request.user
     story_obj = list(
-        user.saved_stories.through.objects.filter(story__active=True)
+        user.saved_stories.through.objects.filter(story__active=True, user=user)
         .annotate(is_story=Value("True", output_field=BooleanField()))
         .select_related("story")
         .order_by("-created", "story__title")
     ) + list(
-        user.saved_comments.through.objects.filter(comment__deleted=False)
+        user.saved_comments.through.objects.filter(comment__deleted=False, user=user)
         .annotate(is_story=Value("False", output_field=BooleanField()))
         .order_by("-created")
         .select_related("comment")
@@ -703,7 +704,7 @@ def bookmarks(request, page_num=1):
     try:
         page = paginator.page(page_num)
     except InvalidPage:
-        # page_num BooleanFieldis bigger than the actual number of pages
+        # page_num BooleanField is bigger than the actual number of pages
         return redirect(
             reverse(
                 "bookmarks_page",
