@@ -1,141 +1,18 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from django.apps import apps
-from django.db import transaction, connection, IntegrityError
 from django.test import TestCase, Client
-from django.utils import timezone
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils.timezone import make_aware
 from django.contrib.messages import get_messages
 
-from .models import (
+from ..models import (
     User,
-    Invitation,
     Tag,
     Story,
-    Comment,
     StoryKind,
     Notification,
-    Comment,
 )
-from .moderation import ModerationLogEntry
-
-
-class InvitationCycleTests(TestCase):
-    def setUp(self):
-        admin = User.objects.create_user("admin@example.com", "hunter2")
-        admin.is_admin = True
-        admin.save()
-        user = User.objects.create_user("user@example.com", "hunter3")
-        _, _ = admin.invited.get_or_create(
-            inviter=admin,
-            receiver=user,
-            address=user.email,
-            accepted=make_aware(datetime.now()),
-        )
-        user2 = User.objects.create_user("user2@example.com", "hunter4")
-
-    def test_no_invite_cycle(self):
-        """ """
-        self.assertEqual(User.objects.filter(email="admin@example.com").count(), 1)
-        staff = User.objects.get(email="admin@example.com")
-        user = User.objects.get(email="user@example.com")
-        user2 = User.objects.get(email="user2@example.com")
-
-        self.assertRaises(
-            IntegrityError,
-            user.invited.get_or_create,
-            inviter=user,
-            receiver=staff,
-            address=staff.email,
-            accepted=make_aware(datetime.now()),
-        )
-        self.assertRaises(
-            IntegrityError,
-            staff.invited.get_or_create,
-            inviter=staff,
-            receiver=user,
-            address=user.email,
-            accepted=make_aware(datetime.now()),
-        )
-        _, created = user.invited.get_or_create(
-            inviter=user,
-            receiver=user2,
-            address=user2.email,
-            accepted=make_aware(datetime.now()),
-        )
-        self.assertTrue(created)
-
-        self.assertRaises(
-            IntegrityError,
-            user2.invited.get_or_create,
-            inviter=user2,
-            receiver=staff,
-            address=staff.email,
-            accepted=make_aware(datetime.now()),
-        )
-
-    def test_invite_permissions(self):
-        """ """
-        staff = User.objects.get(email="admin@example.com")
-        user = User.objects.get(email="user@example.com")
-        user2 = User.objects.get(email="user2@example.com")
-
-        self.assertFalse(staff.can_be_vouched)
-        self.assertFalse(user.can_be_vouched)
-
-        self.assertFalse(user2.can_be_vouched)
-
-        user2.is_active = True
-        user2.save()
-        self.assertFalse(user2.can_be_vouched)
-        user2.email_validated = True
-        user2.save()
-
-        self.assertTrue(user2.can_be_vouched)
-
-        user2.is_banned = True
-        user2.save()
-
-        self.assertFalse(user2.can_be_vouched)
-
-        user2.is_banned = False
-        user2.is_moderator = False
-        user2.save()
-        self.assertTrue(user2.can_be_vouched)
-        _, _ = staff.invited.get_or_create(
-            inviter=staff,
-            receiver=user2,
-            address=user2.email,
-            accepted=make_aware(datetime.now()),
-        )
-        self.assertFalse(user2.can_be_vouched)
-
-
-class TagCycleTests(TestCase):
-    def setUp(self):
-        root_tag = Tag.objects.create(name="root")
-        child_tag = Tag.objects.create(name="child")
-        child_tag.parents.set([root_tag])
-        leaf = Tag.objects.create(name="leaf")
-
-    def test_no_tag_cycle(self):
-        """ """
-        root = Tag.objects.get(name="root")
-        child = Tag.objects.get(name="child")
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                root.parents.set([child])
-
-        leaf = Tag.objects.get(name="leaf")
-
-        root.parents.set([leaf])
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                leaf.parents.set([child])
-
-        with transaction.atomic():
-            child.parents.set([leaf])
+from ..moderation import ModerationLogEntry
 
 
 class PostingTests(TestCase):
@@ -162,20 +39,22 @@ class PostingTests(TestCase):
 
     def test_posting(self):
         self.assertFalse(self.user2.can_participate)
-        self.assertRaises(
-            PermissionDenied,
-            Story.objects.create,
-            title="",
-            url="",
-            publish_date=None,
-            description=None,
-            user=self.user2,
-            user_is_author=False,
-            requires_javascript=False,
-            content_warning=None,
+        with self.assertRaises(PermissionDenied) as perm_exc:
+            Story.objects.create(
+                title="",
+                url="",
+                publish_date=None,
+                description=None,
+                user=self.user2,
+                user_is_author=False,
+                requires_javascript=False,
+                content_warning=None,
+            )
+        self.assertEqual(
+            perm_exc.exception.args, ("You don't have permission to post stories.",)
         )
         story_obj = Story.objects.create(
-            title="",
+            title="foo",
             url="",
             publish_date=None,
             description=None,
@@ -184,7 +63,6 @@ class PostingTests(TestCase):
             requires_javascript=False,
             content_warning=None,
         )
-        story_obj.title = "foo"
         c = Client()
         c.force_login(self.user2)
 
@@ -355,60 +233,3 @@ class PostingTests(TestCase):
         self.assertEqual(notif.name, "admin@example.com has edited your comment")
         self.assertEqual(notif.body, "Reason was: power trip.")
         self.assertEqual(notif.url, "/s/2/foo4/#b")
-
-
-class InvitationRequestTests(TestCase):
-    def setUp(self):
-        admin = User.objects.create_user("admin@example.com", "hunter2")
-        admin.is_admin = True
-        admin.save()
-        user = User.objects.create_user("user@example.com", "hunter3")
-        user.email_validated = True
-        user.notify_on_new_invitation_request = True
-        user.save()
-        _, _ = admin.invited.get_or_create(
-            inviter=admin,
-            receiver=user,
-            address=user.email,
-            accepted=make_aware(datetime.now()),
-        )
-
-        self.admin = admin
-        self.user = user
-        config = apps.get_app_config("sic")
-        config.ALLOW_REGISTRATIONS = False
-        config.ALLOW_INVITATION_REQUESTS = True
-
-    def test_invitation_request(self):
-        c = Client()
-        response = c.post(
-            "/accounts/signup-help/",
-            {"name": "user2", "address": "user2@example.com", "choose_dead": "rock"},
-        )
-        messages = [m.message for m in get_messages(response.wsgi_request)]
-        self.assertEqual(
-            messages, ["Invalid form. Error: about: This field is required."]
-        )
-        response = c.post(
-            "/accounts/signup-help/",
-            {
-                "name": "user2",
-                "address": "user2@example.com",
-                "choose_dead": "rock",
-                "about": "asdfasfsaasdfasfsaasdfasfsaasdfasfsaasdfasfsa",
-            },
-        )
-        messages = [m.message for m in get_messages(response.wsgi_request)]
-        self.assertEqual(messages, ["Request submitted."])
-        notif = Notification.objects.latest("created")
-        self.assertEqual(notif.user, self.user)
-        self.assertEqual(notif.caused_by, None)
-        self.assertEqual(notif.kind, Notification.Kind.OTHER)
-        self.assertEqual(
-            notif.name, "New invitation request from user2 <user2@example.com>"
-        )
-        self.assertEqual(
-            notif.body,
-            "asdfasfsaasdfasfsaasdfasfsaasdfasfsaasdfasfsa\n\nTurn these notifications off from the following page",
-        )
-        self.assertEqual(notif.url, "/accounts/invitations/requests/")
