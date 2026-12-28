@@ -852,6 +852,9 @@ def edit_settings(request):
                     "enable_mailing_list_replying"
                 ]
                 user.show_avatars = form.cleaned_data["show_avatars"]
+                user.show_stories_with_content_warning = form.cleaned_data[
+                    "show_stories_with_content_warning"
+                ]
                 user.show_colors = form.cleaned_data["show_colors"]
                 user.ssh_public_key = form.cleaned_data["ssh_public_key"]
                 user.save()
